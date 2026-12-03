@@ -14,6 +14,9 @@
 package devrock.cicd.steps.wire.space;
 
 import com.braintribe.model.artifact.analysis.AnalysisArtifactResolution;
+import com.braintribe.model.processing.service.api.InterceptorRegistry;
+import devrock.cicd.steps.processor.ResolutionScopeAroundProcessor;
+import devrock.step.model.api.StepRequest;
 import com.braintribe.model.processing.meta.editor.ModelMetaDataEditor;
 import com.braintribe.wire.api.annotation.Managed;
 
@@ -66,6 +69,11 @@ import hiconic.rx.module.api.wire.RxModuleContract;
 
 @Managed
 public class DevrockCicdStepsRxModuleSpace implements RxModuleContract {
+	@Override
+	public void registerCrossDomainInterceptors(InterceptorRegistry registry) {
+		registry.registerInterceptor("resolution-scope").registerForType(StepRequest.T, new ResolutionScopeAroundProcessor());
+	}
+
 	@Override
 	public void configureMainServiceDomain(ServiceDomainConfiguration configuration) {
 		configuration.bindRequest(Test1Request.T, this::test1Processor);

@@ -13,6 +13,9 @@
 // ============================================================================
 package devrock.cicd.steps.processor;
 
+import com.braintribe.utils.collection.impl.AttributeContexts;
+import com.braintribe.devrock.mc.api.context.ResolutionScopeAttribute;
+
 import static com.braintribe.console.ConsoleOutputs.brightRed;
 import static com.braintribe.console.ConsoleOutputs.brightWhite;
 import static com.braintribe.console.ConsoleOutputs.cyan;
@@ -299,7 +302,14 @@ import devrock.cicd.model.api.reason.ArtifactsBuildFailed;
 	private Thread newThreadWithItsOwnGroup(ThreadGroup parentGroup, Runnable r, String name) {
 		ThreadGroup group = new ThreadGroup(parentGroup, "Group-" + name);
 
-		Thread t = new Thread(group, r, name, 0);
+		String callerScope = ResolutionScopeAttribute.current();
+		Runnable task = r;
+		if (callerScope != null)
+			task = () -> {
+				AttributeContexts.push(AttributeContexts.derivePeek().set(ResolutionScopeAttribute.class, callerScope).build());
+				try { r.run(); } finally { AttributeContexts.pop(); }
+			};
+		Thread t = new Thread(group, task, name, 0);
 		t.setPriority(DEFAULT_THREAD_PRIORITY);
 		return t;
 	}

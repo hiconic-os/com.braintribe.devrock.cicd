@@ -1,5 +1,7 @@
 package devrock.process.execution;
 
+import com.braintribe.devrock.mc.api.context.ResolutionScopeAttribute;
+
 import java.io.BufferedReader;
 import java.io.File;
 import java.io.IOException;
@@ -95,6 +97,9 @@ public class ProcessExecutionBuilder {
 
 	public ProcessResults run() {
 		ProcessBuilder processBuilder = new ProcessBuilder(cmd);
+		String resolutionScope = ResolutionScopeAttribute.current();
+		if (resolutionScope != null)
+			processBuilder.environment().put(ResolutionScopeAttribute.ENVIRONMENT, resolutionScope);
 
 		if (workingDirectory != null) {
 			processBuilder.directory(workingDirectory);

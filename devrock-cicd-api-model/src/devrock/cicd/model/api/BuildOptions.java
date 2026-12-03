@@ -24,6 +24,10 @@ public interface BuildOptions extends StepEndpointOptions {
 
 	EntityType<BuildOptions> T = EntityTypes.T(BuildOptions.class);
 
+	/** Optional shared freshness identity for all commands of one pipeline run/attempt. */
+	String getResolutionScope();
+	void setResolutionScope(String value);
+
 	String range = "range";
 	
 	@Alias("r")
